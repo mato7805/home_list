@@ -1,0 +1,38 @@
+[우리집 목록] 무료 호스팅 업로드 패키지 안내
+
+이 폴더 안의 파일을 무료 HTTPS 호스팅에 그대로 올리면
+검색 차단(noindex) + 주소창 없는 단독 앱(standalone) + 앱 아이콘이 바로 작동합니다.
+
+■ 포함된 파일
+- index.html               : 실시간 공유 웹앱 본체 (검색 차단 메타 태그 포함)
+- manifest.webmanifest     : 홈 화면 단독 앱 설치 설정 (display: standalone)
+- sw.js                    : 오프라인·단독 앱 실행용 서비스 워커
+- robots.txt               : 검색엔진 크롤러 전체 차단
+- _headers                 : Netlify용 검색 차단(X-Robots-Tag) 및 캐시 헤더
+- .nojekyll                : GitHub Pages용 정적 파일 그대로 서빙 설정
+- icon.svg, pwa-*.png, apple-touch-icon.png : 앱 아이콘 모음
+
+■ 가장 쉬운 방법: Netlify Drop (카드 등록 없음 · 1분)
+1. 이 압축 파일을 폴더에 모두 풉니다. (index.html이 폴더 바로 안에 있어야 합니다.)
+2. PC 브라우저에서 https://app.netlify.com/drop 을 엽니다. (무료 로그인)
+3. 압축을 푼 폴더 전체를 화면 점선 영역으로 끌어다 놓습니다.
+4. 몇 초 뒤 생성되는 https://....netlify.app 주소를 복사합니다.
+
+■ 대안: GitHub Pages (무료 · 영구)
+1. GitHub에서 새 저장소를 만들고, 이 폴더 안의 모든 파일을 업로드합니다.
+2. Settings → Pages → Deploy from a branch → main / root 저장합니다.
+3. 발급된 https://아이디.github.io/저장소이름/ 주소를 사용합니다.
+
+■ 핸드폰에 마토케어처럼 앱 아이콘으로 설치하기
+- 안드로이드: 일반 Chrome으로 위 주소를 열어 [설치] 버튼 또는 메뉴(⋮) → [앱 설치]
+- 아이폰: Safari로 위 주소를 열어 공유(□↑) → [홈 화면에 추가]
+- 같은 주소를 카카오톡 가족 방에 보내면 가족 모두 똑같이 아이콘으로 설치할 수 있습니다.
+
+■ APK 파일이 꼭 필요할 때 (선택)
+- 위 무료 https:// 주소를 https://www.pwabuilder.com 에 입력하면
+  설치용 안드로이드 .apk 파일로 변환해 내려받을 수 있습니다.
+
+■ 보안 알림
+- 초기 잠금 패턴: ㄱ 모양 (위 왼쪽 → 오른쪽 → 아래)
+- 초기 어드민 비밀번호: 1234
+- 가족에게 공유하기 전에 어드민에서 새 패턴과 비밀번호로 꼭 변경해 주세요.

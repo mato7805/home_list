@@ -1,0 +1,1772 @@
+<!doctype html>
+<html lang="ko">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover" />
+  <meta name="robots" content="noindex, nofollow, noarchive, nosnippet, noimageindex" />
+  <meta name="googlebot" content="noindex, nofollow, noarchive, nosnippet, noimageindex" />
+  <meta name="referrer" content="no-referrer" />
+  <meta name="theme-color" content="#0F766E" />
+  <meta name="apple-mobile-web-app-capable" content="yes" />
+  <meta name="mobile-web-app-capable" content="yes" />
+  <meta name="apple-mobile-web-app-status-bar-style" content="default" />
+  <meta name="apple-mobile-web-app-title" content="우리집목록" />
+  <link rel="manifest" href="./manifest.webmanifest" />
+  <link rel="apple-touch-icon" href="./apple-touch-icon.png" />
+  <link rel="icon" type="image/svg+xml" href="./icon.svg" />
+  <title>우리집 목록</title>
+  <style>
+    :root {
+      --bg: #F6F7F9;
+      --surface: #FFFFFF;
+      --border: #E5E9F0;
+      --border-soft: #F0F2F5;
+      --text: #191F28;
+      --muted: #6B7684;
+      --faint: #8B95A1;
+      --accent: #0F766E;
+      --accent-dark: #115E59;
+      --accent-soft: #F0FDFA;
+      --danger: #E11D48;
+      --amber-bg: #FFFBEB;
+      --amber-border: #FDE68A;
+      --amber-text: #92400E;
+    }
+    * { box-sizing: border-box; -webkit-tap-highlight-color: transparent; }
+    html, body {
+      margin: 0;
+      padding: 0;
+      background: var(--bg);
+      color: var(--text);
+      font-family: -apple-system, BlinkMacSystemFont, "Apple SD Gothic Neo", "Noto Sans KR", "Malgun Gothic", sans-serif;
+      overscroll-behavior-y: contain;
+    }
+    button, input, textarea { font-family: inherit; }
+    .hidden { display: none !important; }
+    .tabular { font-variant-numeric: tabular-nums; }
+
+    /* Animations */
+    @keyframes shakeX {
+      0%,100% { transform: translateX(0); }
+      20% { transform: translateX(-8px); }
+      40% { transform: translateX(8px); }
+      60% { transform: translateX(-6px); }
+      80% { transform: translateX(6px); }
+    }
+    .shake { animation: shakeX 0.34s ease; }
+
+    /* Lock Screen */
+    .lock-wrap {
+      min-height: 100vh;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      padding: 20px;
+    }
+    .lock-card {
+      width: 100%;
+      max-width: 380px;
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: 26px;
+      padding: 34px 26px;
+      text-align: center;
+    }
+    .brand-icon {
+      width: 56px;
+      height: 56px;
+      border-radius: 18px;
+      background: var(--accent);
+      margin: 0 auto;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      color: #fff;
+      font-size: 26px;
+      font-weight: 700;
+    }
+    .lock-title {
+      margin: 14px 0 6px;
+      font-size: 24px;
+      font-weight: 700;
+      letter-spacing: -0.02em;
+    }
+    .lock-sub {
+      margin: 0;
+      font-size: 13px;
+      color: var(--muted);
+    }
+    .pattern-box {
+      margin: 18px auto 8px;
+      width: 276px;
+      height: 276px;
+      user-select: none;
+      -webkit-user-select: none;
+      touch-action: none;
+    }
+    .pattern-box svg {
+      width: 100%;
+      height: 100%;
+      cursor: pointer;
+      touch-action: none;
+      display: block;
+    }
+    .lock-feedback {
+      min-height: 36px;
+      font-size: 13px;
+      color: var(--faint);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      line-height: 1.4;
+    }
+    .lock-feedback.err { color: var(--danger); font-weight: 600; }
+    .lock-feedback.ok { color: #059669; font-weight: 600; }
+
+    /* App Shell */
+    .topbar {
+      position: sticky;
+      top: 0;
+      z-index: 30;
+      height: 52px;
+      background: rgba(255,255,255,0.95);
+      backdrop-filter: blur(8px);
+      border-bottom: 1px solid var(--border);
+      padding: 0 16px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+    }
+    .topbar-title {
+      font-size: 16px;
+      font-weight: 700;
+      letter-spacing: -0.02em;
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+    }
+    .topbar-actions { display: flex; align-items: center; gap: 6px; flex-shrink: 0; }
+    .chip-btn {
+      height: 36px;
+      padding: 0 10px;
+      border-radius: 10px;
+      border: none;
+      background: transparent;
+      color: var(--muted);
+      font-size: 12px;
+      font-weight: 600;
+      cursor: pointer;
+      white-space: nowrap;
+    }
+    .chip-btn:hover { background: var(--bg); color: var(--text); }
+
+    .layout {
+      max-width: 980px;
+      margin: 0 auto;
+      padding: 16px 14px 88px;
+    }
+
+    /* Buttons & Inputs */
+    .btn {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 6px;
+      height: 46px;
+      padding: 0 16px;
+      border-radius: 13px;
+      border: none;
+      font-size: 14px;
+      font-weight: 600;
+      cursor: pointer;
+      transition: transform 0.12s ease, opacity 0.12s ease, background 0.15s ease;
+    }
+    .btn:active { transform: scale(0.98); }
+    .btn:disabled { opacity: 0.45; cursor: not-allowed; }
+    .btn-primary { background: var(--accent); color: #fff; }
+    .btn-primary:hover { background: var(--accent-dark); }
+    .btn-dark { background: var(--text); color: #fff; }
+    .btn-soft { background: var(--bg); border: 1px solid var(--border); color: var(--text); }
+    .btn-danger { background: var(--danger); color: #fff; }
+    .btn-sm { height: 38px; padding: 0 12px; font-size: 12px; border-radius: 10px; }
+    .btn-full { width: 100%; }
+
+    .input, .textarea {
+      width: 100%;
+      background: var(--bg);
+      border: 1px solid var(--border);
+      border-radius: 12px;
+      padding: 0 13px;
+      height: 46px;
+      font-size: 14px;
+      color: var(--text);
+      outline: none;
+    }
+    .textarea { height: auto; padding: 11px 13px; resize: none; }
+    .input:focus, .textarea:focus { border-color: var(--accent); background: #fff; }
+    .label { display: block; font-size: 12px; font-weight: 600; color: var(--muted); margin-bottom: 5px; }
+
+    /* Cards & Lists */
+    .card {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: 18px;
+      padding: 18px;
+    }
+    .stack { display: flex; flex-direction: column; gap: 14px; }
+    .grid-2 { display: grid; grid-template-columns: 1fr; gap: 14px; }
+    @media (min-width: 780px) {
+      .grid-2 { grid-template-columns: 1fr 1fr; align-items: start; }
+      .layout { padding: 24px 24px 40px; }
+    }
+
+    /* List selector scroller */
+    .scroller {
+      display: flex;
+      gap: 8px;
+      overflow-x: auto;
+      padding-bottom: 4px;
+      scrollbar-width: none;
+    }
+    .scroller::-webkit-scrollbar { display: none; }
+    .list-tab {
+      flex-shrink: 0;
+      height: 40px;
+      padding: 0 15px;
+      border-radius: 12px;
+      border: 1px solid var(--border);
+      background: #fff;
+      color: #4B5563;
+      font-size: 13px;
+      font-weight: 600;
+      cursor: pointer;
+      white-space: nowrap;
+    }
+    .list-tab.active { background: var(--accent); border-color: var(--accent); color: #fff; }
+    .list-tab.add { border-style: dashed; background: var(--bg); }
+
+    /* Tag selector */
+    .tag-btn {
+      flex-shrink: 0;
+      height: 32px;
+      padding: 0 10px;
+      border-radius: 9px;
+      border: 1px solid transparent;
+      background: var(--bg);
+      color: var(--muted);
+      font-size: 12px;
+      font-weight: 500;
+      cursor: pointer;
+      white-space: nowrap;
+    }
+    .tag-btn.active { background: var(--accent-soft); border-color: #99F6E4; color: var(--accent); font-weight: 600; }
+
+    /* Segmented filter */
+    .seg {
+      display: inline-flex;
+      gap: 3px;
+      padding: 3px;
+      background: #E9ECF1;
+      border-radius: 11px;
+    }
+    .seg button {
+      height: 32px;
+      padding: 0 11px;
+      border-radius: 8px;
+      border: none;
+      background: transparent;
+      color: var(--muted);
+      font-size: 12px;
+      font-weight: 600;
+      cursor: pointer;
+      white-space: nowrap;
+    }
+    .seg button.active { background: #fff; color: var(--text); box-shadow: 0 1px 2px rgba(0,0,0,0.06); }
+
+    /* Checklist rows */
+    .items-card {
+      background: #fff;
+      border: 1px solid var(--border);
+      border-radius: 18px;
+      overflow: hidden;
+    }
+    .item-row {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      padding: 12px 14px;
+      border-bottom: 1px solid var(--border-soft);
+      min-height: 60px;
+    }
+    .item-row:last-child { border-bottom: none; }
+    .chk-wrap {
+      width: 42px;
+      height: 42px;
+      margin-left: -6px;
+      border: none;
+      background: transparent;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      cursor: pointer;
+      flex-shrink: 0;
+    }
+    .chk-box {
+      width: 24px;
+      height: 24px;
+      border-radius: 7px;
+      border: 2px solid #CBD5E1;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      color: #fff;
+      font-size: 14px;
+      font-weight: 700;
+    }
+    .chk-box.done { background: var(--accent); border-color: var(--accent); }
+    .item-body { flex: 1; min-width: 0; text-align: left; border: none; background: transparent; padding: 0; cursor: pointer; }
+    .item-text { font-size: 14px; font-weight: 500; color: var(--text); word-break: break-word; }
+    .item-text.done { text-decoration: line-through; color: #9CA3AF; }
+    .item-qty { font-size: 12px; font-weight: 700; color: var(--accent); margin-left: 6px; }
+    .item-qty.done { color: #9CA3AF; }
+    .item-meta { margin-top: 2px; font-size: 11px; color: var(--faint); word-break: break-word; }
+    .icon-btn {
+      width: 38px;
+      height: 38px;
+      border-radius: 10px;
+      border: none;
+      background: transparent;
+      color: #9CA3AF;
+      cursor: pointer;
+      font-size: 15px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      flex-shrink: 0;
+    }
+    .icon-btn:hover { background: var(--bg); color: var(--text); }
+    .icon-btn.del:hover { background: #FFF1F2; color: var(--danger); }
+
+    /* Bottom Navigation */
+    .bottom-nav {
+      position: fixed;
+      bottom: 0;
+      left: 0;
+      right: 0;
+      z-index: 40;
+      height: 62px;
+      background: rgba(255,255,255,0.96);
+      backdrop-filter: blur(8px);
+      border-top: 1px solid var(--border);
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      padding-bottom: env(safe-area-inset-bottom);
+    }
+    .nav-btn {
+      border: none;
+      background: transparent;
+      color: var(--faint);
+      font-size: 11px;
+      font-weight: 600;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      gap: 2px;
+      cursor: pointer;
+    }
+    .nav-btn.active { color: var(--accent); }
+    .nav-icon { font-size: 18px; line-height: 1; }
+
+    @media (min-width: 780px) {
+      .bottom-nav {
+        position: static;
+        height: 48px;
+        max-width: 420px;
+        margin: 14px auto 0;
+        border: 1px solid var(--border);
+        border-radius: 14px;
+        overflow: hidden;
+      }
+      .nav-btn { flex-direction: row; gap: 6px; font-size: 13px; }
+    }
+
+    /* Avatar */
+    .avatar {
+      width: 38px;
+      height: 38px;
+      border-radius: 12px;
+      color: #fff;
+      font-weight: 700;
+      font-size: 14px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      flex-shrink: 0;
+    }
+
+    /* Color dots */
+    .swatch {
+      width: 28px;
+      height: 28px;
+      border-radius: 50%;
+      border: 2px solid transparent;
+      cursor: pointer;
+    }
+    .swatch.active { outline: 2px solid var(--text); outline-offset: 2px; }
+
+    /* Switch */
+    .switch {
+      width: 50px;
+      height: 28px;
+      border-radius: 99px;
+      border: none;
+      background: #CBD5E1;
+      padding: 3px;
+      cursor: pointer;
+      transition: background 0.18s ease;
+      flex-shrink: 0;
+    }
+    .switch.on { background: var(--accent); }
+    .switch-knob {
+      width: 22px;
+      height: 22px;
+      border-radius: 50%;
+      background: #fff;
+      transition: transform 0.18s ease;
+      box-shadow: 0 1px 2px rgba(0,0,0,0.18);
+    }
+    .switch.on .switch-knob { transform: translateX(22px); }
+
+    /* Modal */
+    .modal-bg {
+      position: fixed;
+      inset: 0;
+      z-index: 60;
+      background: rgba(0,0,0,0.42);
+      display: flex;
+      align-items: flex-end;
+      justify-content: center;
+    }
+    @media (min-width: 600px) {
+      .modal-bg { align-items: center; padding: 16px; }
+    }
+    .modal {
+      width: 100%;
+      max-width: 440px;
+      max-height: 90vh;
+      overflow-y: auto;
+      background: #fff;
+      border-radius: 24px 24px 0 0;
+      padding: 20px 20px calc(20px + env(safe-area-inset-bottom));
+    }
+    @media (min-width: 600px) {
+      .modal { border-radius: 24px; padding: 24px; }
+    }
+    .modal-head {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      margin-bottom: 16px;
+    }
+    .modal-title { margin: 0; font-size: 17px; font-weight: 700; }
+
+    /* Toast */
+    .toast {
+      position: fixed;
+      left: 50%;
+      bottom: 78px;
+      transform: translateX(-50%);
+      z-index: 80;
+      background: var(--text);
+      color: #fff;
+      padding: 10px 16px;
+      border-radius: 12px;
+      font-size: 12px;
+      font-weight: 600;
+      max-width: 90vw;
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+      box-shadow: 0 6px 20px rgba(0,0,0,0.18);
+    }
+    @media (min-width: 780px) { .toast { bottom: 26px; } }
+    .banner-offline {
+      position: fixed;
+      left: 14px;
+      bottom: 78px;
+      z-index: 75;
+      background: #D97706;
+      color: #fff;
+      padding: 8px 12px;
+      border-radius: 10px;
+      font-size: 12px;
+      font-weight: 600;
+    }
+  </style>
+</head>
+<body>
+  <div id="lock-screen" class="lock-wrap">
+    <div class="lock-card">
+      <div class="brand-icon">✓</div>
+      <h1 id="lock-title" class="lock-title">우리집 목록</h1>
+      <p class="lock-sub" id="lock-subtitle">공유 목록을 불러오는 중입니다...</p>
+      <div id="lock-pad-wrap" class="pattern-box hidden"></div>
+      <div id="lock-feedback" class="lock-feedback"></div>
+    </div>
+  </div>
+
+  <div id="app-shell" class="hidden">
+    <header class="topbar">
+      <div class="topbar-title" id="topbar-title">우리집 목록</div>
+      <div class="topbar-actions">
+        <button class="chip-btn hidden" id="btn-pwa-install" style="background:#F0FDFA;color:#0F766E;" aria-label="앱 설치">📲 설치</button>
+        <button class="chip-btn" id="btn-current-user">가족</button>
+        <button class="chip-btn" id="btn-lock-now" aria-label="패턴 잠금">🔒 잠금</button>
+      </div>
+    </header>
+
+    <main class="layout" id="main-content"></main>
+
+    <nav class="bottom-nav" id="bottom-nav" aria-label="하단 메뉴">
+      <button class="nav-btn active" data-tab="lists"><span class="nav-icon">☑</span><span>목록</span></button>
+      <button class="nav-btn" data-tab="family"><span class="nav-icon">👪</span><span>가족</span></button>
+      <button class="nav-btn" data-tab="admin"><span class="nav-icon">⚙</span><span>어드민</span></button>
+    </nav>
+  </div>
+
+  <div id="modal-root"></div>
+  <div id="toast" class="toast hidden"></div>
+  <div id="offline-banner" class="banner-offline hidden">오프라인 상태 · 연결 시 자동 동기화됩니다</div>
+
+  <script type="module">
+    import { initializeApp } from 'https://www.gstatic.com/firebasejs/11.6.1/firebase-app.js';
+    import {
+      initializeFirestore,
+      collection,
+      doc,
+      onSnapshot,
+      setDoc,
+      updateDoc,
+      deleteDoc,
+      writeBatch,
+      query,
+      limit,
+      serverTimestamp,
+    } from 'https://www.gstatic.com/firebasejs/11.6.1/firebase-firestore.js';
+
+    const FIREBASE_CONFIG = {"apiKey":"AIzaSyBQ1A5665VisUfHA_G316w5ZTUpCUIIBVs","authDomain":"gen-lang-client-0776669774.firebaseapp.com","projectId":"gen-lang-client-0776669774","storageBucket":"gen-lang-client-0776669774.firebasestorage.app","messagingSenderId":"613003833736","appId":"1:613003833736:web:34ae656c20e41b31f84a3d","firestoreDatabaseId":"ai-studio-3744fc09-209a-44fe-bb8f-913e91da74cc"};
+    const DEFAULT_PATTERN = [0, 1, 2, 5, 8];
+    const DEFAULT_PATTERN_HINT = 'ㄱ 모양 (위 왼쪽 → 오른쪽 → 아래)';
+    const DEFAULT_ADMIN_PIN = '1234';
+    const PATTERN_SALT = 'uri-home-family-list-v1:';
+    const ADMIN_PIN_SALT = 'uri-home-admin-pin-v1:';
+    const STORAGE_MEMBER_KEY = 'uri_home_active_member_id';
+
+    const CAT_LABELS = {
+      shopping: '장보기',
+      inventory: '집안 재고',
+      chores: '집안일',
+      travel: '외출·준비물',
+      memo: '공유 메모',
+    };
+    const TAG_OPTIONS = ['냉장', '생필품', '급함', '상온', '할 일'];
+    const COLORS = ['#0F766E', '#0284C7', '#D97706', '#E11D48', '#4F46E5', '#059669', '#7C3AED', '#475569'];
+
+    const app = initializeApp(FIREBASE_CONFIG);
+    const db = initializeFirestore(
+      app,
+      { experimentalAutoDetectLongPolling: true },
+      FIREBASE_CONFIG.firestoreDatabaseId
+    );
+
+    // Pure-JS SHA-256 so hashing works identically on file://, content://, HTTP, and HTTPS
+    function sha256(str) {
+      function rightRotate(v, a) { return (v >>> a) | (v << (32 - a)); }
+      const mathPow = Math.pow;
+      const maxWord = mathPow(2, 32);
+      const utf8 = unescape(encodeURIComponent(str));
+      const words = [];
+      const asciiBitLength = utf8.length * 8;
+      let hash = [];
+      const k = [];
+      let primeCounter = 0;
+      const isComposite = {};
+      for (let candidate = 2; primeCounter < 64; candidate++) {
+        if (!isComposite[candidate]) {
+          for (let i = 0; i < 313; i += candidate) isComposite[i] = candidate;
+          hash[primeCounter] = (mathPow(candidate, 0.5) * maxWord) | 0;
+          k[primeCounter++] = (mathPow(candidate, 1 / 3) * maxWord) | 0;
+        }
+      }
+      let padded = utf8 + '\x80';
+      while (padded.length % 64 - 56) padded += '\x00';
+      for (let i = 0; i < padded.length; i++) {
+        const j = padded.charCodeAt(i);
+        words[i >> 2] |= j << ((3 - i) % 4) * 8;
+      }
+      words[words.length] = (asciiBitLength / maxWord) | 0;
+      words[words.length] = asciiBitLength;
+      for (let j = 0; j < words.length;) {
+        const w = words.slice(j, (j += 16));
+        const oldHash = hash.slice(0);
+        hash = hash.slice(0, 8);
+        for (let i = 0; i < 64; i++) {
+          const w15 = w[i - 15], w2 = w[i - 2];
+          const a = hash[0], e = hash[4];
+          const temp1 = hash[7]
+            + (rightRotate(e, 6) ^ rightRotate(e, 11) ^ rightRotate(e, 25))
+            + ((e & hash[5]) ^ (~e & hash[6]))
+            + k[i]
+            + (w[i] = i < 16 ? w[i] : (
+              w[i - 16]
+              + (rightRotate(w15, 7) ^ rightRotate(w15, 18) ^ (w15 >>> 3))
+              + w[i - 7]
+              + (rightRotate(w2, 17) ^ rightRotate(w2, 19) ^ (w2 >>> 10))
+            ) | 0);
+          const temp2 = (rightRotate(a, 2) ^ rightRotate(a, 13) ^ rightRotate(a, 22))
+            + ((a & hash[1]) ^ (a & hash[2]) ^ (hash[1] & hash[2]));
+          hash = [(temp1 + temp2) | 0].concat(hash);
+          hash[4] = (hash[4] + temp1) | 0;
+        }
+        for (let i = 0; i < 8; i++) hash[i] = (hash[i] + oldHash[i]) | 0;
+      }
+      let result = '';
+      for (let i = 0; i < 8; i++) {
+        for (let j = 3; j + 1; j--) {
+          const b = (hash[i] >> (j * 8)) & 255;
+          result += (b < 16 ? '0' : '') + b.toString(16);
+        }
+      }
+      return result;
+    }
+
+    const hashPattern = (dots) => sha256(PATTERN_SALT + dots.join('-'));
+    const hashPin = (pin) => sha256(ADMIN_PIN_SALT + String(pin).trim());
+
+    function safeGetStorage(key) { try { return localStorage.getItem(key) || ''; } catch { return ''; } }
+    function safeSetStorage(key, val) { try { localStorage.setItem(key, val); } catch {} }
+    function esc(s) {
+      return String(s ?? '').replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;').replace(/"/g,'&quot;').replace(/'/g,'&#39;');
+    }
+    function safeId(prefix) {
+      return prefix + '_' + Date.now().toString(36) + '_' + Math.random().toString(36).slice(2, 10);
+    }
+    function relTime(ts) {
+      if (!ts || typeof ts.toDate !== 'function') return '방금 전';
+      const sec = Math.floor((Date.now() - ts.toDate().getTime()) / 1000);
+      if (sec < 45) return '방금 전';
+      const min = Math.floor(sec / 60);
+      if (min < 60) return min + '분 전';
+      const hr = Math.floor(min / 60);
+      if (hr < 24) return hr + '시간 전';
+      return (ts.toDate().getMonth() + 1) + '/' + ts.toDate().getDate();
+    }
+    function getMidDot(a, b) {
+      const r1 = Math.floor(a / 3), c1 = a % 3, r2 = Math.floor(b / 3), c2 = b % 3;
+      if ((r1 + r2) % 2 === 0 && (c1 + c2) % 2 === 0) {
+        const m = ((r1 + r2) / 2) * 3 + ((c1 + c2) / 2);
+        return m !== a && m !== b ? m : null;
+      }
+      return null;
+    }
+
+    // App State
+    const state = {
+      settings: null,
+      unlocked: false,
+      adminUnlocked: false,
+      tab: 'lists',
+      members: [],
+      lists: [],
+      items: [],
+      activeListId: null,
+      activeMemberId: safeGetStorage(STORAGE_MEMBER_KEY),
+      filter: 'all',
+      search: '',
+      showSearch: false,
+      newTag: '',
+      lockAttempts: 0,
+      newMemberColor: COLORS[0],
+      newMemberRole: 'member',
+      patternStep: 'idle',
+      firstPattern: [],
+      patternFeedback: '',
+      patternError: false,
+      unsubItems: null,
+      dataStarted: false,
+      initDone: false,
+    };
+
+    let toastTimer = null;
+    function toast(msg) {
+      const el = document.getElementById('toast');
+      el.textContent = msg;
+      el.classList.remove('hidden');
+      if (toastTimer) clearTimeout(toastTimer);
+      toastTimer = setTimeout(() => el.classList.add('hidden'), 2400);
+    }
+
+    function activeMember() {
+      return state.members.find((m) => m.id === state.activeMemberId) || state.members[0] || null;
+    }
+    function authorName() {
+      const m = activeMember();
+      return m ? m.name : '가족';
+    }
+    function visibleLists() {
+      const m = activeMember();
+      if (state.adminUnlocked || !m || m.role === 'admin') return state.lists;
+      return state.lists.filter((l) => l.shareAll || (Array.isArray(l.sharedMemberIds) && l.sharedMemberIds.includes(m.id)));
+    }
+    function activeList() {
+      return visibleLists().find((l) => l.id === state.activeListId) || null;
+    }
+    function buildSecurityDoc(overrides = {}) {
+      const s = state.settings || {};
+      return {
+        familyName: String(overrides.familyName ?? s.familyName ?? '우리집').slice(0, 40),
+        lockEnabled: typeof overrides.lockEnabled === 'boolean' ? overrides.lockEnabled : (s.lockEnabled !== false),
+        patternHash: String(overrides.patternHash ?? s.patternHash ?? hashPattern(DEFAULT_PATTERN)),
+        patternLength: Number(overrides.patternLength ?? s.patternLength ?? DEFAULT_PATTERN.length),
+        isDefaultPattern: typeof overrides.isDefaultPattern === 'boolean' ? overrides.isDefaultPattern : !!s.isDefaultPattern,
+        hint: String(overrides.hint ?? s.hint ?? '').slice(0, 80),
+        adminPinHash: String(overrides.adminPinHash ?? s.adminPinHash ?? hashPin(DEFAULT_ADMIN_PIN)),
+        isDefaultAdminPin: typeof overrides.isDefaultAdminPin === 'boolean' ? overrides.isDefaultAdminPin : !!s.isDefaultAdminPin,
+        updatedAt: serverTimestamp(),
+      };
+    }
+    async function runWrite(fn, errMsg = '저장 중 문제가 발생했습니다. 연결을 확인해 주세요.') {
+      try {
+        await fn();
+        return true;
+      } catch (err) {
+        console.error(err);
+        toast(errMsg);
+        return false;
+      }
+    }
+
+    // Reusable 3x3 Pattern Pad supporting PC mouse drag + touch drag
+    function mountPatternPad(container, { size = 276, showNumbers = false, onComplete }) {
+      const DOT_COORDS = Array.from({ length: 9 }, (_, i) => ({
+        x: 52 + (i % 3) * 98,
+        y: 52 + Math.floor(i / 3) * 98,
+      }));
+      container.style.width = size + 'px';
+      container.style.height = size + 'px';
+      container.innerHTML = '<svg viewBox="0 0 300 300" aria-label="패턴 입력 패드"></svg>';
+      const svg = container.querySelector('svg');
+      let selected = [];
+      let drawing = false;
+      let ptr = null;
+      let colorMode = 'idle';
+      let clearTimer = null;
+
+      function renderPad() {
+        const stroke = colorMode === 'error' ? '#E11D48' : colorMode === 'success' ? '#059669' : '#0F766E';
+        const ringBg = colorMode === 'error' ? 'rgba(225,29,72,0.14)' : colorMode === 'success' ? 'rgba(5,150,105,0.14)' : 'rgba(15,118,110,0.12)';
+        let out = '<rect x="0" y="0" width="300" height="300" fill="transparent"/>';
+        for (let i = 0; i < selected.length - 1; i++) {
+          const a = DOT_COORDS[selected[i]], b = DOT_COORDS[selected[i + 1]];
+          out += `<line x1="${a.x}" y1="${a.y}" x2="${b.x}" y2="${b.y}" stroke="${stroke}" stroke-width="7" stroke-linecap="round" opacity="0.9" pointer-events="none"/>`;
+        }
+        if (drawing && selected.length > 0 && ptr) {
+          const last = DOT_COORDS[selected[selected.length - 1]];
+          out += `<line x1="${last.x}" y1="${last.y}" x2="${ptr.x}" y2="${ptr.y}" stroke="${stroke}" stroke-width="7" stroke-linecap="round" opacity="0.9" pointer-events="none"/>`;
+        }
+        DOT_COORDS.forEach((c, idx) => {
+          const order = selected.indexOf(idx);
+          const act = order !== -1;
+          out += `<g pointer-events="none">
+            <circle cx="${c.x}" cy="${c.y}" r="${act ? 26 : 19}" fill="${act ? ringBg : 'rgba(241,245,249,0.55)'}" stroke="${act ? stroke : '#CBD5E1'}" stroke-width="${act ? 2.5 : 1.5}"/>
+            <circle cx="${c.x}" cy="${c.y}" r="${act ? 10 : 6.5}" fill="${act ? stroke : '#64748B'}"/>
+            ${showNumbers && act ? `<text x="${c.x}" y="${c.y - 31}" text-anchor="middle" font-size="11" font-weight="700" fill="${stroke}">${order + 1}</text>` : ''}
+          </g>`;
+        });
+        svg.innerHTML = out;
+      }
+
+      function toSvg(cx, cy) {
+        const r = svg.getBoundingClientRect();
+        if (!r.width || !r.height) return null;
+        return {
+          x: Math.max(0, Math.min(300, ((cx - r.left) / r.width) * 300)),
+          y: Math.max(0, Math.min(300, ((cy - r.top) / r.height) * 300)),
+        };
+      }
+      function hitDot(p) {
+        let best = null, bd = 44;
+        DOT_COORDS.forEach((c, i) => {
+          const d = Math.hypot(p.x - c.x, p.y - c.y);
+          if (d <= bd) { bd = d; best = i; }
+        });
+        return best;
+      }
+      function pushDot(idx) {
+        if (selected.includes(idx)) return;
+        if (selected.length > 0) {
+          const mid = getMidDot(selected[selected.length - 1], idx);
+          if (mid !== null && !selected.includes(mid)) selected.push(mid);
+        }
+        selected.push(idx);
+      }
+      function start(cx, cy) {
+        if (clearTimer) { clearTimeout(clearTimer); clearTimer = null; }
+        const p = toSvg(cx, cy);
+        if (!p) return;
+        drawing = true;
+        colorMode = 'idle';
+        selected = [];
+        ptr = p;
+        const h = hitDot(p);
+        if (h !== null) pushDot(h);
+        renderPad();
+      }
+      function move(cx, cy) {
+        if (!drawing) return;
+        const p = toSvg(cx, cy);
+        if (!p) return;
+        ptr = p;
+        const h = hitDot(p);
+        if (h !== null) pushDot(h);
+        renderPad();
+      }
+      function end() {
+        if (!drawing) return;
+        drawing = false;
+        ptr = null;
+        const result = selected.slice();
+        if (result.length > 0) {
+          const res = onComplete(result);
+          colorMode = res === 'error' ? 'error' : res === 'success' ? 'success' : 'idle';
+          if (res === 'error') {
+            container.classList.remove('shake');
+            void container.offsetWidth;
+            container.classList.add('shake');
+          }
+          renderPad();
+          clearTimer = setTimeout(() => {
+            if (!drawing) { selected = []; colorMode = 'idle'; renderPad(); }
+          }, res === 'error' ? 460 : 280);
+        } else {
+          renderPad();
+        }
+      }
+
+      svg.addEventListener('pointerdown', (e) => { if (e.pointerType === 'mouse' && e.button !== 0) return; e.preventDefault(); start(e.clientX, e.clientY); });
+      svg.addEventListener('mousedown', (e) => { if (e.button !== 0 || drawing) return; e.preventDefault(); start(e.clientX, e.clientY); });
+      svg.addEventListener('touchstart', (e) => { if (drawing || !e.touches.length) return; start(e.touches[0].clientX, e.touches[0].clientY); }, { passive: true });
+      const pm = (e) => { if (drawing) { e.preventDefault(); move(e.clientX, e.clientY); } };
+      const mm = (e) => { if (drawing) move(e.clientX, e.clientY); };
+      const tm = (e) => { if (drawing && e.touches.length) { e.preventDefault(); move(e.touches[0].clientX, e.touches[0].clientY); } };
+      window.addEventListener('pointermove', pm, { passive: false });
+      window.addEventListener('pointerup', end);
+      window.addEventListener('mousemove', mm);
+      window.addEventListener('mouseup', end);
+      window.addEventListener('touchmove', tm, { passive: false });
+      window.addEventListener('touchend', end);
+      renderPad();
+      return () => {
+        window.removeEventListener('pointermove', pm);
+        window.removeEventListener('pointerup', end);
+        window.removeEventListener('mousemove', mm);
+        window.removeEventListener('mouseup', end);
+        window.removeEventListener('touchmove', tm);
+        window.removeEventListener('touchend', end);
+      };
+    }
+
+    let cleanupLockPad = null;
+    let cleanupAdminPad = null;
+
+    function renderLockScreen() {
+      const lockEl = document.getElementById('lock-screen');
+      const shellEl = document.getElementById('app-shell');
+      const titleEl = document.getElementById('lock-title');
+      const subEl = document.getElementById('lock-subtitle');
+      const wrapEl = document.getElementById('lock-pad-wrap');
+      const fbEl = document.getElementById('lock-feedback');
+
+      const familyName = state.settings?.familyName || '우리집';
+      document.title = familyName + ' 목록';
+      titleEl.textContent = familyName + ' 목록';
+
+      if (state.settings && (!state.settings.lockEnabled || state.unlocked)) {
+        lockEl.classList.add('hidden');
+        shellEl.classList.remove('hidden');
+        if (cleanupLockPad) { cleanupLockPad(); cleanupLockPad = null; }
+        startDataListeners();
+        renderApp();
+        return;
+      }
+
+      lockEl.classList.remove('hidden');
+      shellEl.classList.add('hidden');
+
+      if (!state.settings) {
+        subEl.textContent = '공유 목록을 불러오는 중입니다...';
+        wrapEl.classList.add('hidden');
+        fbEl.textContent = '';
+        return;
+      }
+
+      subEl.textContent = '패턴을 드래그해 잠금을 해제하세요';
+      wrapEl.classList.remove('hidden');
+      fbEl.className = 'lock-feedback';
+      fbEl.textContent = state.settings.isDefaultPattern
+        ? '초기 패턴: ' + DEFAULT_PATTERN_HINT
+        : state.settings.hint
+          ? '힌트: ' + state.settings.hint
+          : '관리자가 설정한 패턴을 입력하세요.';
+
+      if (!cleanupLockPad) {
+        cleanupLockPad = mountPatternPad(wrapEl, {
+          size: 276,
+          onComplete: (dots) => {
+            if (dots.length < 4) {
+              fbEl.className = 'lock-feedback err';
+              fbEl.textContent = '최소 4개의 점을 연결해 주세요.';
+              return 'error';
+            }
+            if (hashPattern(dots) === state.settings.patternHash) {
+              fbEl.className = 'lock-feedback ok';
+              fbEl.textContent = '잠금이 해제되었습니다.';
+              setTimeout(() => {
+                state.unlocked = true;
+                renderLockScreen();
+              }, 200);
+              return 'success';
+            }
+            state.lockAttempts++;
+            fbEl.className = 'lock-feedback err';
+            fbEl.textContent = state.lockAttempts >= 3 && state.settings.hint
+              ? '패턴 불일치 · 힌트: ' + state.settings.hint
+              : '패턴이 일치하지 않습니다. 다시 그려주세요.';
+            return 'error';
+          },
+        });
+      }
+    }
+
+    function startDataListeners() {
+      if (state.dataStarted) return;
+      state.dataStarted = true;
+      onSnapshot(query(collection(db, 'members'), limit(50)), (snap) => {
+        state.members = snap.docs
+          .map((d) => ({ id: d.id, ...d.data() }))
+          .sort((a, b) => (a.createdAt?.toMillis?.() ?? 0) - (b.createdAt?.toMillis?.() ?? 0));
+        renderApp();
+      }, (err) => {
+        console.error(err);
+        toast('가족 목록을 불러오지 못했습니다.');
+      });
+      onSnapshot(query(collection(db, 'lists'), limit(50)), (snap) => {
+        state.lists = snap.docs
+          .map((d) => ({ id: d.id, ...d.data() }))
+          .sort((a, b) => (a.createdAt?.toMillis?.() ?? 0) - (b.createdAt?.toMillis?.() ?? 0));
+        ensureActiveList();
+        renderApp();
+      }, (err) => {
+        console.error(err);
+        toast('공유 목록을 불러오지 못했습니다.');
+      });
+    }
+
+    function ensureActiveList() {
+      const vl = visibleLists();
+      const nextId = vl.length === 0 ? null : vl.some((l) => l.id === state.activeListId) ? state.activeListId : vl[0].id;
+      if (nextId !== state.activeListId) {
+        state.activeListId = nextId;
+        subscribeItems(nextId);
+      } else if (nextId && !state.unsubItems) {
+        subscribeItems(nextId);
+      }
+    }
+
+    function subscribeItems(listId) {
+      if (state.unsubItems) { state.unsubItems(); state.unsubItems = null; }
+      if (!listId) { state.items = []; return; }
+      state.unsubItems = onSnapshot(query(collection(db, 'lists', listId, 'items'), limit(200)), (snap) => {
+        state.items = snap.docs.map((d) => ({ id: d.id, ...d.data() }));
+        renderApp();
+      }, (err) => {
+        console.error(err);
+        toast('항목 목록을 불러오지 못했습니다.');
+      });
+    }
+
+    function closeModal() {
+      document.getElementById('modal-root').innerHTML = '';
+    }
+
+    function openListModal(editing = null) {
+      let title = editing ? editing.title : '';
+      let cat = editing ? editing.category : 'shopping';
+      let shareAll = editing ? !!editing.shareAll : true;
+      let selIds = editing && Array.isArray(editing.sharedMemberIds) ? editing.sharedMemberIds.slice() : state.members.map((m) => m.id);
+
+      const renderM = () => {
+        const root = document.getElementById('modal-root');
+        root.innerHTML = `
+          <div class="modal-bg" id="m-bg">
+            <div class="modal" id="m-box">
+              <div class="modal-head">
+                <h3 class="modal-title">${editing ? '공유 목록 설정' : '새 공유 목록 만들기'}</h3>
+                <button class="icon-btn" id="m-close">✕</button>
+              </div>
+              <div class="stack">
+                <div>
+                  <label class="label">목록 이름</label>
+                  <input class="input" id="m-title" value="${esc(title)}" maxlength="50" placeholder="예: 주말 장보기, 집안 재고" />
+                </div>
+                <div>
+                  <span class="label">분류</span>
+                  <div style="display:flex;flex-wrap:wrap;gap:6px;">
+                    ${Object.entries(CAT_LABELS).map(([k, v]) => `<button type="button" class="tag-btn ${cat === k ? 'active' : ''}" data-cat="${k}">${v}</button>`).join('')}
+                  </div>
+                </div>
+                <div>
+                  <span class="label">공유 대상</span>
+                  <div class="seg" style="width:100%;display:grid;grid-template-columns:1fr 1fr;">
+                    <button type="button" class="${shareAll ? 'active' : ''}" id="m-all">전체 가족 공유</button>
+                    <button type="button" class="${!shareAll ? 'active' : ''}" id="m-sel">선택한 멤버만</button>
+                  </div>
+                  ${!shareAll ? `
+                    <div class="stack" style="gap:6px;margin-top:10px;">
+                      ${state.members.length === 0 ? '<p style="font-size:12px;color:#8B95A1;margin:4px 0;">어드민에서 엄마, 성희, 성민 등을 먼저 추가해 주세요.</p>' : state.members.map((m) => {
+                        const on = selIds.includes(m.id);
+                        return `<button type="button" data-mid="${m.id}" style="display:flex;align-items:center;justify-content:space-between;padding:10px 12px;border-radius:12px;border:1px solid ${on ? '#0F766E' : '#E5E9F0'};background:${on ? '#F0FDFA' : '#fff'};cursor:pointer;">
+                          <span style="display:flex;align-items:center;gap:8px;font-size:14px;font-weight:600;color:#191F28;">
+                            <span class="avatar" style="width:28px;height:28px;border-radius:50%;font-size:12px;background:${esc(m.color)}">${esc(m.name.slice(0,1))}</span>
+                            ${esc(m.name)}
+                          </span>
+                          <span style="font-size:13px;font-weight:700;color:${on ? '#0F766E' : '#CBD5E1'}">${on ? '✓' : '○'}</span>
+                        </button>`;
+                      }).join('')}
+                    </div>
+                  ` : ''}
+                </div>
+                <div style="display:flex;gap:8px;padding-top:4px;">
+                  <button type="button" class="btn btn-soft" style="flex:1;" id="m-cancel">취소</button>
+                  <button type="button" class="btn btn-primary" style="flex:1.4;" id="m-save">${editing ? '변경 저장' : '목록 만들기'}</button>
+                </div>
+              </div>
+            </div>
+          </div>
+        `;
+        root.querySelector('#m-bg').onclick = (e) => { if (e.target.id === 'm-bg') closeModal(); };
+        root.querySelector('#m-close').onclick = closeModal;
+        root.querySelector('#m-cancel').onclick = closeModal;
+        root.querySelector('#m-title').oninput = (e) => { title = e.target.value; };
+        root.querySelectorAll('[data-cat]').forEach((b) => b.onclick = () => { cat = b.dataset.cat; renderM(); });
+        root.querySelector('#m-all').onclick = () => { shareAll = true; renderM(); };
+        root.querySelector('#m-sel').onclick = () => { shareAll = false; renderM(); };
+        root.querySelectorAll('[data-mid]').forEach((b) => b.onclick = () => {
+          const id = b.dataset.mid;
+          selIds = selIds.includes(id) ? selIds.filter((x) => x !== id) : selIds.concat(id);
+          renderM();
+        });
+        root.querySelector('#m-save').onclick = async () => {
+          const clean = title.trim();
+          if (!clean) { toast('목록 이름을 입력해 주세요.'); return; }
+          if (!shareAll && selIds.length === 0) { toast('공유할 멤버를 1명 이상 선택해 주세요.'); return; }
+          const ok = await runWrite(async () => {
+            if (editing) {
+              await updateDoc(doc(db, 'lists', editing.id), {
+                title: clean.slice(0, 50),
+                category: cat,
+                shareAll,
+                sharedMemberIds: shareAll ? [] : selIds.slice(0, 30),
+                updatedAt: serverTimestamp(),
+              });
+            } else {
+              const id = safeId('list');
+              await setDoc(doc(db, 'lists', id), {
+                title: clean.slice(0, 50),
+                category: cat,
+                shareAll,
+                sharedMemberIds: shareAll ? [] : selIds.slice(0, 30),
+                createdByName: authorName().slice(0, 24),
+                createdAt: serverTimestamp(),
+                updatedAt: serverTimestamp(),
+              });
+              state.activeListId = id;
+              subscribeItems(id);
+            }
+          }, '목록 저장에 실패했습니다. 네트워크 연결을 확인해 주세요.');
+          if (ok) {
+            toast(editing ? '목록 설정을 저장했습니다.' : '새 공유 목록이 만들어졌습니다.');
+            closeModal();
+          }
+        };
+      };
+      renderM();
+    }
+
+    function openItemModal(item) {
+      const root = document.getElementById('modal-root');
+      root.innerHTML = `
+        <div class="modal-bg" id="m-bg">
+          <div class="modal">
+            <div class="modal-head">
+              <h3 class="modal-title">항목 수정</h3>
+              <button class="icon-btn" id="m-close">✕</button>
+            </div>
+            <div class="stack">
+              <div><label class="label">항목 이름</label><input class="input" id="ei-text" value="${esc(item.text)}" maxlength="120" /></div>
+              <div style="display:grid;grid-template-columns:1fr 1fr;gap:8px;">
+                <div><label class="label">수량</label><input class="input" id="ei-qty" value="${esc(item.quantity)}" maxlength="30" placeholder="예: 2개" /></div>
+                <div><label class="label">구분</label><input class="input" id="ei-tag" value="${esc(item.tag)}" maxlength="24" placeholder="예: 냉장" /></div>
+              </div>
+              <div><label class="label">메모</label><textarea class="textarea" id="ei-note" rows="2" maxlength="200">${esc(item.note)}</textarea></div>
+              <div style="display:flex;gap:8px;">
+                <button class="btn btn-soft" style="flex:1;" id="m-cancel">취소</button>
+                <button class="btn btn-primary" style="flex:1.4;" id="ei-save">저장하기</button>
+              </div>
+            </div>
+          </div>
+        </div>
+      `;
+      root.querySelector('#m-bg').onclick = (e) => { if (e.target.id === 'm-bg') closeModal(); };
+      root.querySelector('#m-close').onclick = closeModal;
+      root.querySelector('#m-cancel').onclick = closeModal;
+      root.querySelector('#ei-save').onclick = async () => {
+        const t = root.querySelector('#ei-text').value.trim();
+        if (!t) return;
+        const ok = await runWrite(() => updateDoc(doc(db, 'lists', item.listId, 'items', item.id), {
+          text: t.slice(0, 120),
+          quantity: root.querySelector('#ei-qty').value.trim().slice(0, 30),
+          tag: root.querySelector('#ei-tag').value.trim().slice(0, 24),
+          note: root.querySelector('#ei-note').value.trim().slice(0, 200),
+          updatedAt: serverTimestamp(),
+        }), '항목 수정에 실패했습니다.');
+        if (ok) {
+          toast('항목을 수정했습니다.');
+          closeModal();
+        }
+      };
+    }
+
+    function openConfirm(title, desc, onConfirm) {
+      const root = document.getElementById('modal-root');
+      root.innerHTML = `
+        <div class="modal-bg" id="m-bg">
+          <div class="modal" style="text-align:center;">
+            <h3 class="modal-title" style="margin-bottom:8px;">${esc(title)}</h3>
+            <p style="margin:0 0 18px;font-size:13px;color:#6B7684;line-height:1.5;">${esc(desc)}</p>
+            <div style="display:grid;grid-template-columns:1fr 1fr;gap:8px;">
+              <button class="btn btn-soft" id="m-cancel">취소</button>
+              <button class="btn btn-danger" id="m-ok">삭제</button>
+            </div>
+          </div>
+        </div>
+      `;
+      root.querySelector('#m-bg').onclick = (e) => { if (e.target.id === 'm-bg') closeModal(); };
+      root.querySelector('#m-cancel').onclick = closeModal;
+      root.querySelector('#m-ok').onclick = async () => { closeModal(); await onConfirm(); };
+    }
+
+    function renderListsTab(main) {
+      const vl = visibleLists();
+      const cur = activeList();
+      if (vl.length === 0) {
+        main.innerHTML = `
+          <div class="card" style="text-align:center;padding:38px 20px;">
+            <h2 style="margin:0 0 8px;font-size:18px;">첫 공유 목록을 만들어 보세요</h2>
+            <p style="margin:0 0 20px;font-size:13px;color:#6B7684;">장보기, 집안 재고, 집안일을 실시간으로 가족과 함께 관리합니다.</p>
+            <button class="btn btn-primary" id="btn-create-empty">새 공유 목록 만들기</button>
+          </div>
+        `;
+        main.querySelector('#btn-create-empty').onclick = () => openListModal(null);
+        return;
+      }
+
+      const shareText = cur.shareAll
+        ? '전체 가족 공유'
+        : (cur.sharedMemberIds || []).map((id) => state.members.find((m) => m.id === id)?.name).filter(Boolean).join(' · ') || '선택 멤버 없음';
+
+      const doneCount = state.items.filter((i) => i.checked).length;
+      const leftCount = state.items.length - doneCount;
+      const q = state.search.trim().toLowerCase();
+      const shown = state.items
+        .filter((i) => {
+          if (state.filter === 'pending' && i.checked) return false;
+          if (state.filter === 'checked' && !i.checked) return false;
+          if (q) return (i.text + ' ' + i.quantity + ' ' + i.tag + ' ' + i.note + ' ' + i.addedByName).toLowerCase().includes(q);
+          return true;
+        })
+        .sort((a, b) => (a.checked !== b.checked ? (a.checked ? 1 : -1) : (b.createdAt?.toMillis?.() ?? 0) - (a.createdAt?.toMillis?.() ?? 0)));
+
+      main.innerHTML = `
+        <div class="stack">
+          <div class="scroller">
+            ${vl.map((l) => `<button class="list-tab ${cur && cur.id === l.id ? 'active' : ''}" data-lid="${l.id}">${esc(l.title)}</button>`).join('')}
+            <button class="list-tab add" id="btn-new-list">+ 목록 추가</button>
+          </div>
+
+          <section class="card">
+            <div style="display:flex;align-items:flex-start;justify-content:space-between;gap:8px;">
+              <div style="min-width:0;">
+                <h2 style="margin:0;font-size:20px;font-weight:700;letter-spacing:-0.02em;">${esc(cur.title)}</h2>
+                <div class="tabular" style="margin-top:4px;font-size:12px;color:#6B7684;">
+                  ${esc(CAT_LABELS[cur.category] || '공유 목록')} · ${esc(shareText)} · 남은 ${leftCount}개 / 전체 ${state.items.length}개
+                </div>
+              </div>
+              <div style="display:flex;flex-shrink:0;">
+                <button class="icon-btn" id="btn-search-toggle" title="검색">🔍</button>
+                <button class="icon-btn" id="btn-edit-list" title="목록 설정">⚙</button>
+                <button class="icon-btn del" id="btn-del-list" title="목록 삭제">🗑</button>
+              </div>
+            </div>
+            ${state.showSearch ? `<div style="margin-top:10px;"><input class="input" style="height:40px;" id="search-input" value="${esc(state.search)}" placeholder="품목, 메모, 작성자 검색..." /></div>` : ''}
+          </section>
+
+          <form class="card stack" id="quick-add-form" style="gap:10px;">
+            <input class="input" id="qa-text" maxlength="120" placeholder="추가할 항목 입력 (예: 우유 1L, 두부, 화장지)" />
+            <div style="display:flex;gap:8px;">
+              <input class="input" id="qa-qty" style="width:105px;flex-shrink:0;" maxlength="30" placeholder="수량" />
+              <button type="submit" class="btn btn-primary" style="flex:1;">+ 추가</button>
+            </div>
+            <div class="scroller" style="align-items:center;justify-content:space-between;">
+              <div style="display:flex;gap:6px;">
+                ${TAG_OPTIONS.map((t) => `<button type="button" class="tag-btn ${state.newTag === t ? 'active' : ''}" data-tag="${t}">${t}</button>`).join('')}
+              </div>
+            </div>
+          </form>
+
+          <div style="display:flex;align-items:center;justify-content:space-between;gap:8px;">
+            <div class="seg tabular">
+              <button class="${state.filter === 'all' ? 'active' : ''}" data-flt="all">전체 ${state.items.length}</button>
+              <button class="${state.filter === 'pending' ? 'active' : ''}" data-flt="pending">남은 ${leftCount}</button>
+              <button class="${state.filter === 'checked' ? 'active' : ''}" data-flt="checked">완료 ${doneCount}</button>
+            </div>
+            ${doneCount > 0 ? '<button class="chip-btn" id="btn-clear-done">완료 비우기</button>' : ''}
+          </div>
+
+          <section class="items-card">
+            ${shown.length === 0 ? '<div style="padding:36px 16px;text-align:center;font-size:13px;color:#8B95A1;">항목을 추가하면 가족 화면에 실시간으로 반영됩니다.</div>' : shown.map((it) => `
+              <div class="item-row">
+                <button class="chk-wrap" data-chk="${it.id}" aria-label="완료 토글">
+                  <span class="chk-box ${it.checked ? 'done' : ''}">${it.checked ? '✓' : ''}</span>
+                </button>
+                <button class="item-body" data-edit="${it.id}">
+                  <div>
+                    <span class="item-text ${it.checked ? 'done' : ''}">${esc(it.text)}</span>
+                    ${it.quantity ? `<span class="item-qty tabular ${it.checked ? 'done' : ''}">${esc(it.quantity)}</span>` : ''}
+                  </div>
+                  <div class="item-meta">
+                    ${it.tag ? esc(it.tag) + ' · ' : ''}${esc(it.addedByName)} · ${relTime(it.updatedAt || it.createdAt)}${it.checked && it.checkedByName ? ' · ' + esc(it.checkedByName) + ' 완료' : ''}${it.note ? ' · ' + esc(it.note) : ''}
+                  </div>
+                </button>
+                <button class="icon-btn del" data-del="${it.id}" aria-label="삭제">🗑</button>
+              </div>
+            `).join('')}
+          </section>
+        </div>
+      `;
+
+      main.querySelectorAll('[data-lid]').forEach((b) => b.onclick = () => {
+        state.activeListId = b.dataset.lid;
+        subscribeItems(b.dataset.lid);
+        renderApp();
+      });
+      main.querySelector('#btn-new-list').onclick = () => openListModal(null);
+      main.querySelector('#btn-edit-list').onclick = () => openListModal(cur);
+      main.querySelector('#btn-search-toggle').onclick = () => { state.showSearch = !state.showSearch; renderApp(); };
+      const si = main.querySelector('#search-input');
+      if (si) si.oninput = (e) => { state.search = e.target.value; renderApp(); };
+      main.querySelector('#btn-del-list').onclick = () => openConfirm('목록을 삭제할까요?', cur.title + ' 목록과 안의 항목이 모두 삭제됩니다.', async () => {
+        const ok = await runWrite(async () => {
+          const batch = writeBatch(db);
+          state.items.filter((i) => i.listId === cur.id).forEach((i) => batch.delete(doc(db, 'lists', cur.id, 'items', i.id)));
+          batch.delete(doc(db, 'lists', cur.id));
+          await batch.commit();
+        }, '목록 삭제에 실패했습니다.');
+        if (ok) toast('목록을 삭제했습니다.');
+      });
+      main.querySelectorAll('[data-tag]').forEach((b) => b.onclick = () => {
+        state.newTag = state.newTag === b.dataset.tag ? '' : b.dataset.tag;
+        renderApp();
+      });
+      main.querySelector('#quick-add-form').onsubmit = async (e) => {
+        e.preventDefault();
+        const textEl = main.querySelector('#qa-text');
+        const qtyEl = main.querySelector('#qa-qty');
+        const text = textEl.value.trim();
+        const qty = qtyEl.value.trim();
+        if (!text) return;
+        const id = safeId('item');
+        const m = activeMember();
+        textEl.value = '';
+        qtyEl.value = '';
+        const ok = await runWrite(() => setDoc(doc(db, 'lists', cur.id, 'items', id), {
+          listId: cur.id,
+          text: text.slice(0, 120),
+          quantity: qty.slice(0, 30),
+          note: '',
+          tag: state.newTag.slice(0, 24),
+          checked: false,
+          checkedByName: '',
+          addedByName: authorName().slice(0, 24),
+          addedByMemberId: m ? m.id : '',
+          createdAt: serverTimestamp(),
+          updatedAt: serverTimestamp(),
+        }), '항목 추가에 실패했습니다.');
+        if (!ok) {
+          const curTextEl = document.getElementById('qa-text');
+          const curQtyEl = document.getElementById('qa-qty');
+          if (curTextEl) curTextEl.value = text;
+          if (curQtyEl) curQtyEl.value = qty;
+        }
+      };
+      main.querySelectorAll('[data-flt]').forEach((b) => b.onclick = () => { state.filter = b.dataset.flt; renderApp(); });
+      const clr = main.querySelector('#btn-clear-done');
+      if (clr) clr.onclick = async () => {
+        const done = state.items.filter((i) => i.checked);
+        const ok = await runWrite(async () => {
+          const batch = writeBatch(db);
+          done.forEach((i) => batch.delete(doc(db, 'lists', cur.id, 'items', i.id)));
+          await batch.commit();
+        }, '완료 항목 정리에 실패했습니다.');
+        if (ok) toast('완료 항목 ' + done.length + '개를 비웠습니다.');
+      };
+      main.querySelectorAll('[data-chk]').forEach((b) => b.onclick = async () => {
+        const it = state.items.find((x) => x.id === b.dataset.chk);
+        if (!it) return;
+        await runWrite(() => updateDoc(doc(db, 'lists', it.listId, 'items', it.id), {
+          checked: !it.checked,
+          checkedByName: !it.checked ? authorName().slice(0, 24) : '',
+          updatedAt: serverTimestamp(),
+        }), '체크 상태 변경에 실패했습니다.');
+      });
+      main.querySelectorAll('[data-edit]').forEach((b) => b.onclick = () => {
+        const it = state.items.find((x) => x.id === b.dataset.edit);
+        if (it) openItemModal(it);
+      });
+      main.querySelectorAll('[data-del]').forEach((b) => b.onclick = async () => {
+        const it = state.items.find((x) => x.id === b.dataset.del);
+        if (!it) return;
+        await runWrite(() => deleteDoc(doc(db, 'lists', it.listId, 'items', it.id)), '항목 삭제에 실패했습니다.');
+      });
+    }
+
+    function renderFamilyTab(main) {
+      const cur = activeMember();
+      main.innerHTML = `
+        <div class="stack">
+          <div style="display:flex;align-items:flex-end;justify-content:space-between;gap:8px;flex-wrap:wrap;">
+            <div>
+              <h2 style="margin:0;font-size:20px;font-weight:700;">우리 가족 구성원</h2>
+              <p style="margin:4px 0 0;font-size:13px;color:#6B7684;">항목 작성·완료 시 표시될 이름을 선택하세요.</p>
+            </div>
+            <button class="btn btn-primary btn-sm" id="btn-go-admin">+ 어드민에서 추가</button>
+          </div>
+          ${state.members.length === 0 ? '<div class="card" style="text-align:center;color:#6B7684;font-size:13px;padding:34px 16px;">아직 등록된 가족이 없습니다. 어드민 탭에서 엄마, 성희, 성민 등을 추가해 주세요.</div>' : `
+            <div class="grid-2">
+              ${state.members.map((m) => {
+                const sel = cur && cur.id === m.id;
+                const myLists = state.lists.filter((l) => l.shareAll || (Array.isArray(l.sharedMemberIds) && l.sharedMemberIds.includes(m.id)));
+                return `<div class="card" style="${sel ? 'border-color:#0F766E;background:#F0FDFA;' : ''}">
+                  <div style="display:flex;align-items:center;justify-content:space-between;gap:10px;">
+                    <div style="display:flex;align-items:center;gap:10px;min-width:0;">
+                      <div class="avatar" style="background:${esc(m.color)}">${esc(m.name.slice(0,1))}</div>
+                      <div style="min-width:0;">
+                        <div style="font-size:15px;font-weight:700;">${esc(m.name)}</div>
+                        <div style="font-size:12px;color:#6B7684;">${esc(m.relation || (m.role === 'admin' ? '관리자' : '가족'))} · 공유 목록 ${myLists.length}개</div>
+                      </div>
+                    </div>
+                    <button class="btn btn-sm ${sel ? 'btn-primary' : 'btn-soft'}" data-pick="${m.id}">${sel ? '✓ 선택됨' : '나로 선택'}</button>
+                  </div>
+                </div>`;
+              }).join('')}
+            </div>
+          `}
+        </div>
+      `;
+      main.querySelector('#btn-go-admin').onclick = () => { state.tab = 'admin'; renderApp(); };
+      main.querySelectorAll('[data-pick]').forEach((b) => b.onclick = () => {
+        state.activeMemberId = b.dataset.pick;
+        safeSetStorage(STORAGE_MEMBER_KEY, b.dataset.pick);
+        ensureActiveList();
+        const chosen = state.members.find((m) => m.id === b.dataset.pick);
+        if (chosen) toast(chosen.name + '님으로 선택되었습니다.');
+        renderApp();
+      });
+    }
+
+    function renderAdminTab(main) {
+      if (!state.adminUnlocked) {
+        main.innerHTML = `
+          <div class="card" style="max-width:360px;margin:20px auto;text-align:center;padding:30px 22px;">
+            <h2 style="margin:0 0 6px;font-size:18px;">어드민 관리자 확인</h2>
+            <p style="margin:0 0 18px;font-size:12px;color:#6B7684;">가족 구성원 추가와 패턴 변경을 위해 비밀번호를 입력하세요.</p>
+            <form id="pin-form" class="stack" style="gap:10px;">
+              <input class="input" type="password" inputmode="numeric" id="pin-in" maxlength="8" placeholder="숫자 4~8자리" style="text-align:center;font-size:18px;font-weight:700;letter-spacing:0.2em;" />
+              ${state.settings.isDefaultAdminPin ? '<div style="font-size:12px;color:#8B95A1;">초기 비밀번호: <strong>1234</strong></div>' : ''}
+              <button type="submit" class="btn btn-primary btn-full">어드민 열기</button>
+            </form>
+          </div>
+        `;
+        main.querySelector('#pin-form').onsubmit = (e) => {
+          e.preventDefault();
+          const val = main.querySelector('#pin-in').value.trim();
+          if (hashPin(val) === state.settings.adminPinHash) {
+            state.adminUnlocked = true;
+            renderApp();
+          } else {
+            toast('관리자 비밀번호가 일치하지 않습니다.');
+          }
+        };
+        return;
+      }
+
+      main.innerHTML = `
+        <div class="stack">
+          <div style="display:flex;align-items:flex-end;justify-content:space-between;gap:8px;flex-wrap:wrap;">
+            <div>
+              <h2 style="margin:0;font-size:20px;font-weight:700;">어드민 관리</h2>
+              <p style="margin:4px 0 0;font-size:13px;color:#6B7684;">엄마, 성희, 성민 등 가족을 추가하고 시작 패턴을 변경하세요.</p>
+            </div>
+            <div style="display:flex;gap:6px;">
+              <button class="btn btn-soft btn-sm" id="btn-test-lock">패턴 잠금</button>
+              <button class="btn btn-soft btn-sm" id="btn-close-admin">어드민 닫기</button>
+            </div>
+          </div>
+
+          <div class="grid-2">
+            <div class="stack">
+              <section class="card stack" style="gap:12px;">
+                <h3 style="margin:0;font-size:15px;">공유할 사람 추가</h3>
+                <form id="add-mem-form" class="stack" style="gap:10px;">
+                  <div style="display:grid;grid-template-columns:1fr 1fr;gap:8px;">
+                    <div><label class="label">이름 *</label><input class="input" id="am-name" maxlength="24" placeholder="엄마, 성희, 성민" /></div>
+                    <div><label class="label">관계</label><input class="input" id="am-rel" maxlength="24" placeholder="어머니, 딸, 아들" /></div>
+                  </div>
+                  <div style="display:flex;align-items:center;justify-content:space-between;gap:8px;flex-wrap:wrap;">
+                    <div style="display:flex;gap:6px;">
+                      ${COLORS.map((c) => `<button type="button" class="swatch ${state.newMemberColor === c ? 'active' : ''}" data-clr="${c}" style="background:${c}"></button>`).join('')}
+                    </div>
+                    <div class="seg">
+                      <button type="button" class="${state.newMemberRole === 'member' ? 'active' : ''}" data-role="member">가족</button>
+                      <button type="button" class="${state.newMemberRole === 'admin' ? 'active' : ''}" data-role="admin">관리자</button>
+                    </div>
+                  </div>
+                  <button type="submit" class="btn btn-primary btn-full">가족 멤버 추가</button>
+                </form>
+              </section>
+
+              <section class="card">
+                <h3 style="margin:0 0 8px;font-size:14px;" class="tabular">등록된 가족 (${state.members.length}명)</h3>
+                ${state.members.length === 0 ? '<p style="margin:0;font-size:12px;color:#8B95A1;">위에서 가족을 추가해 주세요.</p>' : state.members.map((m) => `
+                  <div style="display:flex;align-items:center;justify-content:space-between;padding:10px 0;border-bottom:1px solid #F0F2F5;">
+                    <div style="display:flex;align-items:center;gap:10px;min-width:0;">
+                      <span class="avatar" style="width:34px;height:34px;border-radius:50%;font-size:12px;background:${esc(m.color)}">${esc(m.name.slice(0,1))}</span>
+                      <div style="min-width:0;">
+                        <div style="font-size:14px;font-weight:600;">${esc(m.name)}</div>
+                        <div style="font-size:11px;color:#6B7684;">${esc(m.relation || (m.role === 'admin' ? '관리자' : '가족'))}</div>
+                      </div>
+                    </div>
+                    <button class="icon-btn del" data-delm="${m.id}">🗑</button>
+                  </div>
+                `).join('')}
+              </section>
+            </div>
+
+            <div class="stack">
+              <section class="card stack" style="gap:12px;">
+                <div style="display:flex;align-items:center;justify-content:space-between;gap:10px;">
+                  <div>
+                    <h3 style="margin:0;font-size:15px;">시작 패턴 잠금 설정</h3>
+                    <div style="font-size:12px;color:#6B7684;margin-top:2px;">${state.settings.lockEnabled ? '켜짐 · ' + state.settings.patternLength + '개 점' : '꺼짐'}</div>
+                  </div>
+                  <button class="switch ${state.settings.lockEnabled ? 'on' : ''}" id="btn-toggle-lock"><div class="switch-knob"></div></button>
+                </div>
+                ${state.patternStep === 'idle' ? `
+                  <div style="display:grid;grid-template-columns:1fr 1fr;gap:8px;">
+                    <button class="btn btn-primary btn-sm" id="btn-draw-new">새 패턴 그리기</button>
+                    <button class="btn btn-soft btn-sm" id="btn-reset-pat">초기화(ㄱ)</button>
+                  </div>
+                ` : `
+                  <div style="text-align:center;">
+                    <div style="font-size:12px;font-weight:700;color:#0F766E;margin-bottom:6px;">${state.patternStep === 'first' ? '1단계: 새 패턴 드래그' : '2단계: 같은 패턴 다시 확인'}</div>
+                    <div id="admin-pad-wrap" class="pattern-box" style="margin:0 auto;"></div>
+                    <button class="chip-btn" id="btn-cancel-pat" style="margin-top:6px;">변경 취소</button>
+                  </div>
+                `}
+                <div id="admin-pat-feedback" style="font-size:12px;font-weight:600;text-align:center;min-height:18px;color:${state.patternError ? '#E11D48' : '#0F766E'};">${esc(state.patternFeedback)}</div>
+              </section>
+
+              <section class="card stack" style="gap:10px;">
+                <h3 style="margin:0;font-size:14px;">기본 정보 및 비밀번호</h3>
+                <div><label class="label">가족 공간 이름</label><input class="input" id="st-fname" value="${esc(state.settings.familyName)}" maxlength="40" /></div>
+                <div><label class="label">패턴 힌트</label><input class="input" id="st-hint" value="${esc(state.settings.hint)}" maxlength="80" /></div>
+                <button class="btn btn-dark btn-sm" id="btn-save-info">기본 정보 저장</button>
+                <div style="border-top:1px solid #F0F2F5;padding-top:10px;display:flex;gap:8px;">
+                  <input class="input" type="password" inputmode="numeric" id="st-pin" maxlength="8" placeholder="새 관리자 비밀번호(숫자 4~8자리)" />
+                  <button class="btn btn-soft btn-sm" style="height:46px;flex-shrink:0;" id="btn-save-pin">변경</button>
+                </div>
+              </section>
+            </div>
+          </div>
+        </div>
+      `;
+
+      main.querySelector('#btn-test-lock').onclick = () => { state.unlocked = false; state.adminUnlocked = false; renderLockScreen(); };
+      main.querySelector('#btn-close-admin').onclick = () => { state.adminUnlocked = false; renderApp(); };
+      main.querySelectorAll('[data-clr]').forEach((b) => b.onclick = () => { state.newMemberColor = b.dataset.clr; renderApp(); });
+      main.querySelectorAll('[data-role]').forEach((b) => b.onclick = () => { state.newMemberRole = b.dataset.role; renderApp(); });
+      main.querySelector('#add-mem-form').onsubmit = async (e) => {
+        e.preventDefault();
+        const nmEl = main.querySelector('#am-name');
+        const relEl = main.querySelector('#am-rel');
+        const nm = nmEl.value.trim();
+        const rel = relEl.value.trim();
+        if (!nm) { toast('이름을 입력해 주세요.'); return; }
+        nmEl.value = '';
+        relEl.value = '';
+        const ok = await runWrite(() => setDoc(doc(db, 'members', safeId('mem')), {
+          name: nm.slice(0, 24),
+          relation: rel.slice(0, 24),
+          color: state.newMemberColor,
+          role: state.newMemberRole,
+          createdAt: serverTimestamp(),
+          updatedAt: serverTimestamp(),
+        }), '가족 멤버 추가에 실패했습니다.');
+        if (ok) {
+          state.newMemberColor = COLORS[(state.members.length + 1) % COLORS.length];
+          toast(nm + '님을 추가했습니다.');
+        } else {
+          const cn = document.getElementById('am-name');
+          const cr = document.getElementById('am-rel');
+          if (cn) cn.value = nm;
+          if (cr) cr.value = rel;
+        }
+      };
+      main.querySelectorAll('[data-delm]').forEach((b) => b.onclick = () => {
+        const m = state.members.find((x) => x.id === b.dataset.delm);
+        if (!m) return;
+        openConfirm('가족 멤버를 삭제할까요?', m.name + '님을 목록에서 삭제합니다.', async () => {
+          const ok = await runWrite(() => deleteDoc(doc(db, 'members', m.id)), '멤버 삭제에 실패했습니다.');
+          if (ok) toast(m.name + '님을 삭제했습니다.');
+        });
+      });
+      main.querySelector('#btn-toggle-lock').onclick = async () => {
+        const nextEnabled = !state.settings.lockEnabled;
+        const ok = await runWrite(
+          () => setDoc(doc(db, 'settings', 'security'), buildSecurityDoc({ lockEnabled: nextEnabled })),
+          '잠금 설정 변경에 실패했습니다.'
+        );
+        if (ok) toast(nextEnabled ? '패턴 잠금이 켜졌습니다.' : '패턴 잠금이 꺼졌습니다.');
+      };
+      const drawBtn = main.querySelector('#btn-draw-new');
+      if (drawBtn) drawBtn.onclick = () => { state.patternStep = 'first'; state.firstPattern = []; state.patternFeedback = '새 패턴을 드래그해 주세요 (4개 이상).'; state.patternError = false; renderApp(); };
+      const rstBtn = main.querySelector('#btn-reset-pat');
+      if (rstBtn) rstBtn.onclick = async () => {
+        const ok = await runWrite(() => setDoc(doc(db, 'settings', 'security'), buildSecurityDoc({
+          lockEnabled: true,
+          patternHash: hashPattern(DEFAULT_PATTERN),
+          patternLength: DEFAULT_PATTERN.length,
+          isDefaultPattern: true,
+          hint: DEFAULT_PATTERN_HINT,
+        })), '패턴 초기화에 실패했습니다.');
+        if (ok) {
+          state.patternFeedback = '초기 패턴(ㄱ 모양)으로 되돌렸습니다.';
+          state.patternError = false;
+          toast('초기 패턴으로 초기화되었습니다.');
+        }
+      };
+      const cancelBtn = main.querySelector('#btn-cancel-pat');
+      if (cancelBtn) cancelBtn.onclick = () => { state.patternStep = 'idle'; state.firstPattern = []; state.patternFeedback = ''; if (cleanupAdminPad) { cleanupAdminPad(); cleanupAdminPad = null; } renderApp(); };
+
+      if (cleanupAdminPad) { cleanupAdminPad(); cleanupAdminPad = null; }
+      const adminPadWrap = main.querySelector('#admin-pad-wrap');
+      const setPatFeedback = (msg, isErr) => {
+        state.patternFeedback = msg;
+        state.patternError = !!isErr;
+        const el = main.querySelector('#admin-pat-feedback');
+        if (el) {
+          el.textContent = msg;
+          el.style.color = isErr ? '#E11D48' : '#0F766E';
+        }
+      };
+      if (adminPadWrap) {
+        cleanupAdminPad = mountPatternPad(adminPadWrap, {
+          size: 240,
+          showNumbers: true,
+          onComplete: (dots) => {
+            if (dots.length < 4) {
+              setPatFeedback('최소 4개 이상의 점을 연결해 주세요.', true);
+              return 'error';
+            }
+            if (state.patternStep === 'first') {
+              state.firstPattern = dots;
+              setPatFeedback('확인을 위해 같은 패턴을 한 번 더 그려주세요.', false);
+              setTimeout(() => { state.patternStep = 'confirm'; renderApp(); }, 260);
+              return 'success';
+            }
+            const same = dots.length === state.firstPattern.length && dots.every((v, i) => v === state.firstPattern[i]);
+            if (!same) {
+              setPatFeedback('이전 패턴과 다릅니다. 처음부터 다시 그려주세요.', true);
+              setTimeout(() => { state.patternStep = 'first'; state.firstPattern = []; renderApp(); }, 460);
+              return 'error';
+            }
+            runWrite(() => setDoc(doc(db, 'settings', 'security'), buildSecurityDoc({
+              lockEnabled: true,
+              patternHash: hashPattern(dots),
+              patternLength: dots.length,
+              isDefaultPattern: false,
+            })), '패턴 저장에 실패했습니다.').then((ok) => {
+              if (!ok) return;
+              setPatFeedback('새 패턴이 저장되었습니다. 모든 핸드폰에 반영됩니다.', false);
+              toast('새 패턴이 저장되었습니다.');
+              setTimeout(() => { state.patternStep = 'idle'; state.firstPattern = []; renderApp(); }, 350);
+            });
+            return 'success';
+          },
+        });
+      }
+
+      main.querySelector('#btn-save-info').onclick = async () => {
+        const fn = main.querySelector('#st-fname').value.trim() || '우리집';
+        const ht = main.querySelector('#st-hint').value.trim();
+        const ok = await runWrite(() => setDoc(doc(db, 'settings', 'security'), buildSecurityDoc({
+          familyName: fn.slice(0, 40),
+          hint: ht.slice(0, 80),
+        })), '기본 정보 저장에 실패했습니다.');
+        if (ok) toast('기본 정보를 저장했습니다.');
+      };
+      main.querySelector('#btn-save-pin').onclick = async () => {
+        const pinEl = main.querySelector('#st-pin');
+        const np = pinEl.value.trim();
+        if (!/^\d{4,8}$/.test(np)) { toast('숫자 4~8자리로 입력해 주세요.'); return; }
+        const ok = await runWrite(() => setDoc(doc(db, 'settings', 'security'), buildSecurityDoc({
+          adminPinHash: hashPin(np),
+          isDefaultAdminPin: false,
+        })), '관리자 비밀번호 변경에 실패했습니다.');
+        if (ok) {
+          pinEl.value = '';
+          toast('관리자 비밀번호를 변경했습니다.');
+        }
+      };
+    }
+
+    function renderApp() {
+      if (!state.settings || (state.settings.lockEnabled && !state.unlocked)) return;
+      document.getElementById('topbar-title').textContent = (state.settings.familyName || '우리집') + ' 목록';
+      document.getElementById('btn-current-user').textContent = authorName();
+      document.querySelectorAll('#bottom-nav .nav-btn').forEach((b) => b.classList.toggle('active', b.dataset.tab === state.tab));
+
+      // Preserve active input draft & caret across real-time Firestore snapshot re-renders
+      const activeEl = document.activeElement;
+      const keepDraft = activeEl && (activeEl.tagName === 'INPUT' || activeEl.tagName === 'TEXTAREA') && activeEl.id && activeEl.closest('#main-content');
+      const savedFocus = keepDraft ? {
+        id: activeEl.id,
+        value: activeEl.value,
+        start: typeof activeEl.selectionStart === 'number' ? activeEl.selectionStart : null,
+        end: typeof activeEl.selectionEnd === 'number' ? activeEl.selectionEnd : null,
+      } : null;
+
+      const main = document.getElementById('main-content');
+      if (state.tab === 'lists') renderListsTab(main);
+      else if (state.tab === 'family') renderFamilyTab(main);
+      else renderAdminTab(main);
+
+      if (savedFocus) {
+        const restored = document.getElementById(savedFocus.id);
+        if (restored && (restored.tagName === 'INPUT' || restored.tagName === 'TEXTAREA')) {
+          restored.value = savedFocus.value;
+          restored.focus();
+          if (savedFocus.start !== null && savedFocus.end !== null && typeof restored.setSelectionRange === 'function') {
+            try { restored.setSelectionRange(savedFocus.start, savedFocus.end); } catch {}
+          }
+        }
+      }
+    }
+
+    // Wire header & bottom nav
+    document.getElementById('btn-current-user').onclick = () => { state.tab = 'family'; renderApp(); };
+    document.getElementById('btn-lock-now').onclick = () => { state.unlocked = false; state.adminUnlocked = false; renderLockScreen(); };
+    document.querySelectorAll('#bottom-nav .nav-btn').forEach((b) => b.onclick = () => {
+      state.tab = b.dataset.tab;
+      if (cleanupAdminPad) { cleanupAdminPad(); cleanupAdminPad = null; }
+      renderApp();
+    });
+
+    // Optional PWA install prompt & Service Worker registration (when hosted over HTTPS)
+    let deferredInstallPrompt = null;
+    const isStandaloneApp = () =>
+      (window.matchMedia && window.matchMedia('(display-mode: standalone)').matches) ||
+      window.navigator.standalone === true;
+    const installBtn = document.getElementById('btn-pwa-install');
+    window.addEventListener('beforeinstallprompt', (e) => {
+      e.preventDefault();
+      deferredInstallPrompt = e;
+      if (installBtn && !isStandaloneApp()) installBtn.classList.remove('hidden');
+    });
+    window.addEventListener('appinstalled', () => {
+      deferredInstallPrompt = null;
+      if (installBtn) installBtn.classList.add('hidden');
+      toast('홈 화면에 앱이 설치되었습니다.');
+    });
+    if (installBtn) {
+      installBtn.onclick = async () => {
+        if (!deferredInstallPrompt) return;
+        deferredInstallPrompt.prompt();
+        try {
+          await deferredInstallPrompt.userChoice;
+        } catch {}
+        deferredInstallPrompt = null;
+        installBtn.classList.add('hidden');
+      };
+    }
+    if ('serviceWorker' in navigator && (location.protocol === 'https:' || location.hostname === 'localhost' || location.hostname === '127.0.0.1')) {
+      window.addEventListener('load', () => {
+        navigator.serviceWorker.register('./sw.js', { scope: './' }).catch(() => {});
+      });
+    }
+
+    // Offline banner
+    function syncOnline() {
+      document.getElementById('offline-banner').classList.toggle('hidden', navigator.onLine);
+    }
+    window.addEventListener('online', syncOnline);
+    window.addEventListener('offline', syncOnline);
+    syncOnline();
+
+    // Boot real-time settings listener
+    onSnapshot(doc(db, 'settings', 'security'), async (snap) => {
+      if (snap.exists()) {
+        const d = snap.data();
+        if (!d.adminPinHash) {
+          d.adminPinHash = hashPin(DEFAULT_ADMIN_PIN);
+          d.isDefaultAdminPin = true;
+        }
+        state.settings = d;
+        if (!d.lockEnabled) state.unlocked = true;
+        renderLockScreen();
+      } else if (!state.initDone) {
+        state.initDone = true;
+        const initial = {
+          familyName: '우리집',
+          lockEnabled: true,
+          patternHash: hashPattern(DEFAULT_PATTERN),
+          patternLength: DEFAULT_PATTERN.length,
+          isDefaultPattern: true,
+          hint: DEFAULT_PATTERN_HINT,
+          adminPinHash: hashPin(DEFAULT_ADMIN_PIN),
+          isDefaultAdminPin: true,
+        };
+        state.settings = initial;
+        renderLockScreen();
+        try {
+          await setDoc(doc(db, 'settings', 'security'), { ...initial, updatedAt: serverTimestamp() });
+        } catch {}
+      }
+    }, () => {
+      document.getElementById('lock-subtitle').textContent = '연결을 확인한 뒤 다시 열어주세요.';
+    });
+  </script>
+</body>
+</html>
